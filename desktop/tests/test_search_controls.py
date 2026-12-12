@@ -7,6 +7,7 @@ from PyQt5.QtCore import QEvent
 from PyQt5.QtWidgets import QApplication, QListWidget
 from qfluentwidgets import DropDownPushButton, RoundMenu
 from app.common.config import cfg
+from app.models.music import MusicItem
 from app.components.search_card import SearchCard
 from app.components.song_list_widget import SongListWidget, SongInfo, SongRow
 from app.view.home_interface import MusicSearchThread, HomeInterface
@@ -76,6 +77,22 @@ class SearchControlTests(unittest.TestCase):
         thread = MusicSearchThread("test", "at38-qq", 7, 20, 20)
         thread.run()
         search.assert_called_once_with("test", "at38-qq", limit=20, offset=20)
+
+    def test_empty_search_replaces_previous_results_with_placeholder(self):
+        home = HomeInterface()
+        self.addCleanup(home.deleteLater)
+        home.show()
+        song = MusicItem("1", "Track", "Artist", "netease")
+        home._on_search_finished("track", "netease", home.searchRequestId, 0, [song])
+        APP.processEvents()
+        self.assertTrue(home.resultTitleLabel.isVisible())
+        self.assertTrue(home.songListWidget.isVisible())
+
+        home._on_search_finished("missing", "netease", home.searchRequestId, 0, [])
+        self.assertTrue(home.placeholderWidget.titleLabel.isVisible())
+        self.assertEqual(home.placeholderWidget.titleLabel.text(), home.tr("没有找到结果"))
+        self.assertFalse(home.songListWidget.isVisible())
+        self.assertFalse(home.resultTitleLabel.isVisible())
 
     def test_home_constructs_without_player(self):
         home = HomeInterface()

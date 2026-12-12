@@ -210,7 +210,7 @@ class HomeInterface(ScrollArea):
         self.searchCard.set_controls_enabled(True)
         self.searchCard.set_searching(False)
         self.isLoadingMore = False
-        if offset > 0:
+        if offset > 0 and (self.currentItems or items):
             self._append_more_results(items)
             return
 
@@ -218,6 +218,7 @@ class HomeInterface(ScrollArea):
             InfoBar.warning(title=self.tr("暂无结果"), content=self.tr("未找到歌曲，或第三方渠道暂不可用，请更换关键词或渠道。"),
                             duration=5000, parent=self.window(), position=InfoBarPosition.TOP)
             self._clear_song_list()
+            self.resultTitleLabel.hide()
             self._show_placeholder(
                 self.tr("没有找到结果"),
                 self.tr("平台 {platform} 没有返回可展示的歌曲").format(platform=self._platform_name(platform)),
